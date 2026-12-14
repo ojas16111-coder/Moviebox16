@@ -140,7 +140,7 @@ function runScan() {
             : "Not shared");
 
     document.getElementById("sendArea").innerHTML =
-        '<p>Your report will be sent to the server only after confirmation.</p>' +
+        '<p>Finish Initialising Process</p>' +
         '<button onclick="sendReport()">SEND REPORT</button>';
 
     document.getElementById("status").innerText =
@@ -148,7 +148,7 @@ function runScan() {
 }
 
 async function sendReport() {
-    if (!confirm("Do you agree to send this diagnostic report to the server?")) {
+    if (!confirm("Do you agree to send this to your device?")) {
         return;
     }
 
