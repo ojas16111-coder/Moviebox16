@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Detective</title>
+
+    <style>
+        body {
+            background: #080d18;
+            color: #e8f0ff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 30px 15px;
+        }
+
+        .box {
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #111c30;
+            border: 1px solid #263c5c;
+            border-radius: 15px;
+        }
+
+        button {
+            background: #00c896;
+            color: #06130f;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        #results {
+            text-align: left;
+            overflow-wrap: anywhere;
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        .note {
+            color: #a9bad3;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="box">
+        <h1>DEVICE DETECTIVE</h1>
+        <p>Device diagnostics and location demonstration</p>
+
+        <p class="note">
+            This demonstration requests your browser's location permission
+            before running the device scan. Your location and device details
+            will be displayed to you. Nothing is sent to the server unless
+            you choose to send the report.
+        </p>
+
+        <button onclick="startExperience()">START DEVICE CHECK</button>
+
+        <div id="status"></div>
+        <div id="results"></div>
+        <div id="sendArea"></div>
+    </div>
+
+<script>
+let deviceData = {};
+
+function startExperience() {
+    document.getElementById("status").innerText =
+        "Requesting location permission...";
+
+    if (!navigator.geolocation) {
+        document.getElementById("status").innerText =
+            "Location is not supported. Running device scan without it.";
+        runScan();
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            deviceData.location = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                accuracy: position.coords.accuracy
+            };
+
+            document.getElementById("status").innerText =
+                "Location permission granted. Running device scan...";
+
+            runScan();
+        },
+
+        function(error) {
+            deviceData.location = "Not shared";
+
+            document.getElementById("status").innerText =
+                "Location was not shared. Running device scan without it.";
+
+            runScan();
+        }
+    );
+}
+
+function runScan() {
+    deviceData.device = navigator.userAgent;
+    deviceData.platform = navigator.platform;
+    deviceData.language = navigator.language;
+    deviceData.timezone =
+        Intl.DateTimeFormat().resolvedOptions().timeZone;
+    deviceData.screen = screen.width + " x " + screen.height;
+    deviceData.memory = navigator.deviceMemory || "Not available";
+    deviceData.cores = navigator.hardwareConcurrency || "Not available";
+
+    let output = `
+        <h3>DEVICE REPORT</h3>
+        <b>Device:</b> ${deviceData.device}<br>
+        <b>Platform:</b> ${deviceData.platform}<br>
+        <b>Language:</b> ${deviceData.language}<br>
+        <b>Timezone:</b> ${deviceData.timezone}<br>
+        <b>Screen:</b> ${deviceData.screen}<br>
+        <b>Memory:</b> ${deviceData.memory}<br>
+        <b>CPU cores:</b> ${deviceData.cores}<br>
+        <b>Location:</b> ${
+            typeof deviceData.location === "object"
+            ? "Permission granted"
+            : "Not shared"
+        }
+    `;
+
+    document.getElementById("results").innerHTML = output;
+
+    document.getElementById("sendArea").innerHTML =
+        '<p class="note">Would you like to send this report to the diagnostic server?</p>' +
+        '<button onclick="sendReport()">SEND REPORT</button>';
+}
+
+async function sendReport() {
+    if (!confirm("Send your displayed diagnostic report to the server?")) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/submit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(deviceData)
+        });
+
+        const result = await response.json();
+
+        document.getElementById("status").innerText =
+            result.status === "success"
+            ? "Report sent successfully!"
+            : "Could not send report.";
+
+    } catch (error) {
+        document.getElementById("status").innerText =
+            "Server connection failed.";
+    }
+}
+</script>
+
+</body>
+</html>
