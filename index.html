@@ -84,18 +84,18 @@ let deviceData = {};
 function startExperience() {
     const name = document.getElementById("friendName").value.trim();
 
-if (!name) {
-    alert("Please enter your name first!");
-    return;
+    if (!name) {
+        alert("Please enter your name first!");
+        return;
+    }
 
-deviceData.name = name;
-    
+    deviceData.name = name;
+
     document.getElementById("status").innerText =
         "Requesting location permission...";
 
     if (!navigator.geolocation) {
-        document.getElementById("status").innerText =
-            "Location is not supported. Running device scan without it.";
+        deviceData.location = "Not available";
         runScan();
         return;
     }
@@ -108,18 +108,10 @@ deviceData.name = name;
                 accuracy: position.coords.accuracy
             };
 
-            document.getElementById("status").innerText =
-                "Location permission granted. Running device scan...";
-
             runScan();
         },
-
-        function(error) {
+        function() {
             deviceData.location = "Not shared";
-
-            document.getElementById("status").innerText =
-                "Location was not shared. Running device scan without it.";
-
             runScan();
         }
     );
@@ -133,33 +125,30 @@ function runScan() {
         Intl.DateTimeFormat().resolvedOptions().timeZone;
     deviceData.screen = screen.width + " x " + screen.height;
     deviceData.memory = navigator.deviceMemory || "Not available";
-    deviceData.cores = navigator.hardwareConcurrency || "Not available";
+    deviceData.cores =
+        navigator.hardwareConcurrency || "Not available";
 
-    let output = `
-        <h3>DEVICE REPORT</h3>
-        <b>Device:</b> ${deviceData.device}<br>
-        <b>Platform:</b> ${deviceData.platform}<br>
-        <b>Language:</b> ${deviceData.language}<br>
-        <b>Timezone:</b> ${deviceData.timezone}<br>
-        <b>Screen:</b> ${deviceData.screen}<br>
-        <b>Memory:</b> ${deviceData.memory}<br>
-        <b>CPU cores:</b> ${deviceData.cores}<br>
-        <b>Location:</b> ${
-            typeof deviceData.location === "object"
+    document.getElementById("results").innerText =
+        "Device: " + deviceData.device +
+        "\nPlatform: " + deviceData.platform +
+        "\nLanguage: " + deviceData.language +
+        "\nTimezone: " + deviceData.timezone +
+        "\nScreen: " + deviceData.screen +
+        "\nLocation: " +
+        (typeof deviceData.location === "object"
             ? "Permission granted"
-            : "Not shared"
-        }
-    `;
-
-    document.getElementById("results").innerHTML = output;
+            : "Not shared");
 
     document.getElementById("sendArea").innerHTML =
-        '<p class="note">Save your information in your device? All info is secured with T-Series</p>' +
+        '<p>Your report will be sent to the server only after confirmation.</p>' +
         '<button onclick="sendReport()">SEND REPORT</button>';
+
+    document.getElementById("status").innerText =
+        "Device scan completed.";
 }
 
 async function sendReport() {
-    if (!confirm("Save your information in your device? All info is secured with T-Series")) {
+    if (!confirm("Do you agree to send this diagnostic report to the server?")) {
         return;
     }
 
@@ -176,8 +165,8 @@ async function sendReport() {
 
         document.getElementById("status").innerText =
             result.status === "success"
-            ? "Report sent successfully!"
-            : "Could not send report.";
+                ? "Report sent successfully!"
+                : "Could not send report.";
 
     } catch (error) {
         document.getElementById("status").innerText =
@@ -185,6 +174,5 @@ async function sendReport() {
     }
 }
 </script>
-
 </body>
 </html>
